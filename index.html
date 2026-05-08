@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSnap — Code to Beautiful Image</title>
+  <meta name="description" content="Turn your code into beautiful shareable images. No backend, no account — just paste, style, and export." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Prism.js — base theme (swapped per snap theme via JS) -->
+  <link id="prismThemeLink" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+
+  <!-- Prism core -->
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <!-- Language components -->
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-typescript.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+
+  <!-- html-to-image -->
+  <script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+
+  <!-- App -->
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+
+<!-- ─────────────────────────────────────────────────────────
+     TOAST NOTIFICATION
+───────────────────────────────────────────────────────── -->
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+<!-- ─────────────────────────────────────────────────────────
+     EDITOR MODE
+───────────────────────────────────────────────────────── -->
+<div id="editorMode" class="app-layout">
+
+  <!-- ── LEFT SIDEBAR ── -->
+  <aside class="sidebar" aria-label="Controls">
+    <div class="sidebar-inner">
+
+      <!-- Branding -->
+      <header class="brand">
+        <div class="brand-identity">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="30" height="30" rx="9" fill="url(#brandGrad)" />
+              <path d="M9 11l4.5 4L9 19M15.5 19h5.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="brandGrad" x1="0" y1="0" x2="30" y2="30">
+                  <stop stop-color="#6366f1"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-name">CodeSnap</h1>
+            <p class="brand-tagline">Code → Beautiful Image</p>
+          </div>
+        </div>
+        <span class="brand-badge">v2</span>
+      </header>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Controls -->
+      <section class="controls" aria-label="Snap settings">
+        <p class="section-label">Appearance</p>
+
+        <div class="control-row">
+          <!-- Language -->
+          <div class="control-group">
+            <label class="control-label" for="language">Language</label>
+            <div class="select-wrap">
+              <select id="language" aria-label="Select programming language">
+                <option value="javascript">JavaScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="markup">HTML</option>
+                <option value="css">CSS</option>
+                <option value="json">JSON</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Theme -->
+          <div class="control-group">
+            <label class="control-label" for="theme">Theme</label>
+            <div class="select-wrap">
+              <select id="theme" aria-label="Select colour theme">
+                <option value="dark">Dark</option>
+                <option value="midnight">Midnight</option>
+                <option value="sunset">Sunset</option>
+                <option value="light">Light</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Font size slider -->
+        <div class="control-group">
+          <label class="control-label" for="fontSize">
+            Font Size
+            <span class="control-value" id="fontSizeVal">16px</span>
+          </label>
+          <input type="range" id="fontSize" class="slider" min="12" max="28" value="16" aria-valuemin="12" aria-valuemax="28" aria-valuenow="16" />
+        </div>
+
+        <!-- Padding slider -->
+        <div class="control-group">
+          <label class="control-label" for="padding">
+            Padding
+            <span class="control-value" id="paddingVal">32px</span>
+          </label>
+          <input type="range" id="padding" class="slider" min="16" max="80" value="32" aria-valuemin="16" aria-valuemax="80" aria-valuenow="32" />
+        </div>
+      </section>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Action buttons -->
+      <div class="action-grid" role="group" aria-label="Export actions">
+        <button class="btn btn-ghost" id="copyCodeBtn" title="Copy code to clipboard">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M11 5V3a1 1 0 00-1-1H3a1 1 0 00-1 1v7a1 1 0 001 1h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Copy Code
+        </button>
+
+        <button class="btn btn-ghost" id="copyImageBtn" title="Copy snap as image">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="5.5" cy="7.5" r="1.5" stroke="currentColor" stroke-width="1.25"/>
+            <path d="M1 11l4-3 3 2.5 2-2 5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Copy Image
+        </button>
+
+        <button class="btn btn-primary" id="downloadBtn" title="Download as PNG">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Download PNG
+        </button>
+
+        <button class="btn btn-accent" id="shareBtn" title="Copy shareable URL">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="12" cy="4" r="2" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="4" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6 7l4-2M6 9l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Share URL
+        </button>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Code Editor -->
+      <div class="editor-panel">
+        <div class="editor-header">
+          <span class="editor-title">
+            <svg viewBox="0 0 14 14" fill="none" width="13" height="13" aria-hidden="true">
+              <path d="M2 4l4 3-4 3M8 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Editor
+          </span>
+          <span class="editor-status" id="editorStatus">Ready</span>
+        </div>
+        <textarea
+          id="codeInput"
+          class="code-editor"
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          autocapitalize="off"
+          placeholder="Paste your code here…"
+          aria-label="Code input"
+        ></textarea>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── RIGHT PREVIEW STAGE ── -->
+  <main class="stage" aria-label="Live preview">
+    <div class="stage-label">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      Live Preview
+    </div>
+
+    <div class="stage-canvas">
+      <!-- The exportable snap card -->
+      <article id="capture" class="snap-card" aria-label="Code preview card">
+        <div class="snap-titlebar">
+          <div class="mac-dots" aria-hidden="true">
+            <span class="mac-dot dot-red"></span>
+            <span class="mac-dot dot-yellow"></span>
+            <span class="mac-dot dot-green"></span>
+          </div>
+          <span class="snap-lang" id="snapLangLabel">JavaScript</span>
+          <span class="snap-origin">codesnap.app</span>
+        </div>
+
+        <div class="snap-body" id="snapBody">
+          <pre class="snap-pre"><code id="codePreview" class="language-javascript"></code></pre>
+        </div>
+
+        <div class="snap-footer">
+          <span>Made with CodeSnap</span>
+          <span id="snapFooterLang">JavaScript</span>
+        </div>
+      </article>
+    </div>
+  </main>
+
+</div>
+
+
+<!-- ─────────────────────────────────────────────────────────
+     VIEWER MODE  (shown when ?snap=... in URL)
+───────────────────────────────────────────────────────── -->
+<div id="viewerMode" class="viewer-layout hidden">
+  <div class="viewer-inner">
+
+    <header class="viewer-header">
+      <div class="viewer-brand">
+        <div class="brand-icon" style="width:26px;height:26px;" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+            <rect width="30" height="30" rx="9" fill="url(#brandGrad3)"/>
+            <path d="M9 11l4.5 4L9 19M15.5 19h5.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad3" x1="0" y1="0" x2="30" y2="30">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="viewer-brand-name">CodeSnap</span>
+        <span class="viewer-badge">Shared Snap</span>
+      </div>
+
+      <button class="btn btn-ghost" onclick="goEditor()">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M9 3l5 4.5L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13.5 7.5H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Open Editor
+      </button>
+    </header>
+
+    <div class="viewer-canvas">
+      <article id="shareCapture" class="snap-card" aria-label="Shared code preview">
+        <div class="snap-titlebar">
+          <div class="mac-dots" aria-hidden="true">
+            <span class="mac-dot dot-red"></span>
+            <span class="mac-dot dot-yellow"></span>
+            <span class="mac-dot dot-green"></span>
+          </div>
+          <span class="snap-lang" id="viewerLangLabel">JavaScript</span>
+          <span class="snap-origin">codesnap.app</span>
+        </div>
+
+        <div class="snap-body" id="viewerSnapBody">
+          <pre class="snap-pre"><code id="sharePreview" class="language-javascript"></code></pre>
+        </div>
+
+        <div class="snap-footer">
+          <span>Made with CodeSnap</span>
+          <span id="viewerFooterLang">JavaScript</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="viewer-actions">
+      <button class="btn btn-ghost" onclick="copySharedCode()">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M11 5V3a1 1 0 00-1-1H3a1 1 0 00-1 1v7a1 1 0 001 1h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Copy Code
+      </button>
+
+      <button class="btn btn-primary" onclick="downloadSharedImage()">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Download PNG
+      </button>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
